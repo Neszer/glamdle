@@ -13,7 +13,7 @@
    depth  skin depth (fair, light, light-medium, medium, medium-tan, tan, deep, very-deep). On deep and very-deep
           faces a shop look uses its deeper-skin alternative product where it has one.
 
-   New faces go at the END of this list (faces 9-14 per FACE_MIX_PLAN.md). Never reorder 1-8: days that have
+   New faces go at the END of this list. Never reorder 1-8: days that have
    already been played would show a different person. */
 var FACES = [
   {name:"Olive skin, long dark waves", src:"faces/face1.webp", depth:"light-medium", view:[152,150,560,616], mid:432,
