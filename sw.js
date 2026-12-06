@@ -1,5 +1,5 @@
 /* Glamdle offline cache. Bump the version whenever any file changes so installed copies pick up the update. */
-var CACHE = "glamdle-v19";
+var CACHE = "glamdle-v20";
 var FILES = ["./", "index.html", "styles.css", "faces.js", "looks.js", "app.js", "how-to-play.html", "about.html", "privacy.html", "manifest.webmanifest", "og-image.jpg",
   "faces/face1.webp", "faces/face2.webp", "faces/face3.webp", "faces/face4.webp",
   "faces/face5.webp", "faces/face6.webp", "faces/face7.webp", "faces/face8.webp",
