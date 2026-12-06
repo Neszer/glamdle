@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Glamdle: the daily makeup colour-matching puzzle. Recreate one half of today's look.">
+<meta name="theme-color" content="#fbf1ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1517" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Glamdle">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/cardo-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<!-- Link previews. Crawlers don't run JavaScript, so these URLs must be absolute.
+     SITE BASE URL: https://glamdle.pages.dev — when the domain changes, replace it in the 3 lines below (see README, "Link previews"). -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Glamdle">
+<meta property="og:url" content="https://glamdle.pages.dev/">
+<meta property="og:image" content="https://glamdle.pages.dev/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Glamdle: a woman's face with makeup on the left half and bare on the right. One look a day. Finish the other half.">
+<meta property="og:title" content="Glamdle">
+<meta property="og:description" content="The daily makeup colour-matching puzzle. Recreate one half of today's look.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://glamdle.pages.dev/og-image.jpg">
+<meta name="twitter:image:alt" content="Glamdle: a face half made up. One look a day. Finish the other half.">
+<meta name="twitter:title" content="Glamdle">
+<meta name="twitter:description" content="The daily makeup colour-matching puzzle. Recreate one half of today's look.">
+<title>Glamdle</title>
+</head>
+<body>
+<section id="splash" class="splash" aria-label="Glamdle title screen">
+  <div class="sp-in">
+    <div class="sp-mark" id="spMark" aria-hidden="true"></div>
+    <h1 class="logo">Glam<em>dle</em></h1>
+    <p class="sp-tag" id="spTag">One look a day. Finish the other half.</p>
+    <p class="sp-meta" id="spMeta"></p>
+    <button class="big" id="play">Play</button>
+    <p class="sp-streak" id="spStreak"></p>
+  </div>
+</section>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><span class="subrow"><span class="logo sm">Glam<em>dle</em></span><span class="flame" id="flame" hidden></span></span><span class="sub" id="sub"></span></div>
+    <nav class="nav">
+      <button class="chip" id="mPractice" aria-pressed="false">Practice</button>
+      <button class="chip" id="bStats" aria-pressed="false">Stats</button>
+      <button class="chip round" id="bHow" aria-pressed="false" aria-label="How to play">?</button>
+    </nav>
+  </header>
+
+  <section class="how-card" id="howCard" hidden role="dialog" aria-modal="true" aria-label="How to play">
+   <div class="card how-in">
+    <div class="how-head">
+      <h2>How to play</h2>
+      <button class="how-x" id="howClose" aria-label="Close how to play">&times;</button>
+    </div>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-vis vis-target" aria-hidden="true">
+          <div class="vis-split">
+            <span class="vis-done"></span>
+            <span class="vis-bare"></span>
+            <span class="vis-line"></span>
+          </div>
+          <span class="vis-cap">Target · Yours</span>
+        </div>
+        <div class="how-copy">
+          <b>1. Match the left half</b>
+          <p>The left side is the <b>Target</b>. Finish the right half (<b>Yours</b>), one zone at a time: lips, blush, then eyes.</p>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-vis vis-blend" aria-hidden="true">
+          <div class="blend-demo">
+            <span class="bd-drop bd-a"></span>
+            <span class="bd-plus">+</span>
+            <span class="bd-drop bd-b"></span>
+            <span class="bd-arrow">&rarr;</span>
+            <span class="bd-mix"></span>
+          </div>
+          <span class="vis-cap">Shades blend like paint</span>
+        </div>
+        <div class="how-copy">
+          <b>2. Tap shades to mix</b>
+          <p>Tap a shade to add it to your mix. Use <span id="howTaps">6 taps</span>, then tap <b>Check</b>.</p>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-vis vis-meter" aria-hidden="true">
+          <div class="vm-bar">
+            <div class="vm-fill"></div>
+            <span class="vm-mark"></span>
+          </div>
+          <div class="vm-tags"><span class="vm-ok">&#10003; Pass</span><span class="vm-stars">&#9733;&#9733;&#9734;</span></div>
+        </div>
+        <div class="how-copy">
+          <b>3. Hit the pass mark</b>
+          <p>You get 4 checks per zone. <b>95%</b> or more is a pass (&#9733;&#9733;): close enough to look like the real product. <b>90%</b> earns &#9733; and keeps your streak.</p>
+        </div>
+      </div>
+    </div>
+    <p class="how-tip">Stuck? Turn on <b>guide arrows</b> below Check for more/less hints.</p>
+    <div class="row"><button class="big" id="howOk">Start mixing</button></div>
+   </div>
+  </section>
+
+  <section class="card" id="statsPanel" hidden>
+    <h2>Your record</h2>
+    <div class="stats" id="statNums"></div>
+    <h3>Streak badges</h3>
+    <div class="badges" id="badgeRow"></div>
+    <p class="fine" id="badgeNote"></p>
+    <h3>Stars per day</h3>
+    <div class="dist" id="dist"></div>
+    <p class="fine">Daily looks only (practice doesn't count). Saved on this device.</p>
+  </section>
+
+  <div class="vsbar" id="vsBar" role="status" hidden></div>
+  <figure class="stage" id="stage">
+    <div class="face" id="face"></div>
+    <figcaption class="look"><span id="lookName"></span><small id="lookHint">Tap the face to see the whole look</small></figcaption>
+  </figure>
+
+  <div class="tabs" id="tabs" role="list" aria-label="Zones"></div>
+
+  <section class="play" id="playPanel">
+    <div class="matchbox" id="matchBox">
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="mbar-wrap" id="mbarWrap" aria-hidden="true">
+        <div class="mbar-track">
+          <div class="mbar-star-zone"></div>
+          <div class="mbar-pass-zone"></div>
+          <div class="mbar-fill" id="mbarFill"></div>
+          <div class="mbar-tick t-star" style="left:90%"><span>&#9733;</span></div>
+          <div class="mbar-tick t-pass" style="left:95%"><span>Pass</span></div>
+        </div>
+      </div>
+      <div class="match-sub" id="matchSub"></div>
+    </div>
+    <div class="mixbox">
+      <div class="mix-left">
+        <div class="puddle" id="puddle" aria-hidden="true"></div>
+        <div class="mix-meta">
+          <div class="mix-count" id="mixCount" aria-live="polite"></div>
+          <div class="meter" id="meter" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="mix-actions">
+        <button class="pill-btn" id="undo" aria-label="Undo last tap">Undo</button>
+        <button class="pill-btn" id="clear" aria-label="Clear your mix">Clear</button>
+      </div>
+    </div>
+    <div class="bases" id="bases"></div>
+    <div class="row" id="controls">
+      <button class="big" id="check">Check</button>
+    </div>
+    <div class="guide-row"><button class="link" id="guide"></button></div>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <section class="card end" id="endCard" hidden></section>
+  <!-- Reserved ad space: shown on the end screen only, when ADS.on is true in app.js.
+       Paste your ad network's unit inside this element (for AdSense, the <ins class="adsbygoogle"> tag). -->
+  <aside class="adslot" id="adSlot" aria-label="Advertisement" hidden><small>Advertisement</small></aside>
+
+  <nav class="foot" aria-label="About Glamdle"><a href="how-to-play.html">How to play</a><a href="about.html">About</a><a href="privacy.html">Privacy</a></nav>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-label="Share your look">
+    <img id="sheetImg" alt="Picture of your finished look and scores">
+    <div class="row"><button class="big" id="shPic">Share picture</button></div>
+    <div class="row"><button class="ghost" id="shSave">Download</button><button class="ghost" id="shText">Copy text</button></div>
+    <div class="row"><button class="ghost" id="shClose">Close</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="faces.js"></script>
+<script src="looks.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
