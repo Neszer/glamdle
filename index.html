@@ -53,6 +53,7 @@
     <nav class="nav">
       <button class="chip" id="mPractice" aria-pressed="false">Practice</button>
       <button class="chip" id="bStats" aria-pressed="false">Stats</button>
+      <button class="chip" id="bAccount" aria-pressed="false">Sign in</button>
       <button class="chip round" id="bHow" aria-pressed="false" aria-label="How to play">?</button>
     </nav>
   </header>
@@ -121,7 +122,12 @@
     <p class="fine" id="badgeNote"></p>
     <h3>Stars per day</h3>
     <div class="dist" id="dist"></div>
-    <p class="fine">Daily looks only (practice doesn't count). Saved on this device.</p>
+    <p class="acct-line" id="acctLine" hidden></p>
+    <div id="historyBlock" hidden>
+      <h3>Saved looks</h3>
+      <div class="hist" id="historyList"></div>
+    </div>
+    <p class="fine" id="saveNote">Daily looks only (practice doesn't count). Saved on this device.</p>
   </section>
 
   <div class="vsbar" id="vsBar" role="status" hidden></div>
@@ -184,8 +190,32 @@
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+
+<section class="how-card" id="accountCard" hidden role="dialog" aria-modal="true" aria-label="Save your streak">
+  <div class="card how-in acct">
+    <div class="how-head">
+      <h2 id="acctTitle">Save your streak</h2>
+      <button class="how-x" id="acctClose" aria-label="Close">&times;</button>
+    </div>
+    <p id="acctIntro">Sign in and this device's streak comes with you. Playing without an account still keeps everything on this device.</p>
+    <form id="acctForm">
+      <label>Email <input id="acctEmail" type="email" autocomplete="username" required></label>
+      <label>Password <input id="acctPassword" type="password" autocomplete="current-password" minlength="8" required></label>
+      <p class="fine">At least 8 characters. Google and X appear here when the host has turned them on.</p>
+      <p class="acct-err" id="acctErr" hidden></p>
+      <div class="row"><button class="big" id="acctIn" type="submit">Sign in</button></div>
+      <div class="row"><button class="ghost" id="acctUp" type="button">Create account</button></div>
+      <div id="acctBrokers"></div>
+    </form>
+    <div id="acctSigned" hidden>
+      <p id="acctWho"></p>
+      <div class="row"><button class="ghost" id="acctOut" type="button">Sign out</button></div>
+    </div>
+  </div>
+</section>
 <script src="faces.js"></script>
 <script src="looks.js"></script>
 <script src="app.js"></script>
+<script src="account.js"></script>
 </body>
 </html>

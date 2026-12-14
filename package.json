@@ -1,0 +1,15 @@
+{
+  "name": "glamdle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test server/stats.test.js server/http.test.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "better-auth": "^1.4.0",
+    "kysely": "^0.28.5",
+    "pg": "^8.16.3"
+  }
+}
