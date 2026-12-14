@@ -540,7 +540,34 @@ function pctSum(g){return g.z.reduce(function(n,z,zi){return n+bestOf(z,zi)},0)}
 /* A zone that finished just before the page closed moves straight on. */
 function settle(g){if(!g.done&&g.z[g.zi].done&&g.zi<ZONES.length-1)g.zi++}
 settle(S.daily);
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function ensureImportId(){
+  if(!S.importId)S.importId="d"+Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+  return S.importId;
+}
+function accountSnapshot(forceId){
+  var g=S.daily,result=null;
+  if(g&&g.done&&!g.practice)result={day:g.day,stars:dayStars(g),guided:!!g.guided,zones:g.z.map(function(z,zi){return starsFor(bestOf(z,zi))})};
+  if(forceId)ensureImportId();
+  return {today:TODAY,importId:S.importId||"",stats:S.stats,badges:S.badges||{},result:result};
+}
+var syncing=false;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(!syncing&&window.glamAccount)window.glamAccount.onLocalSave(accountSnapshot(false));
+}
+window.glamApplyServer=function(rec){
+  if(!rec||!rec.stats)return;
+  var s=S.stats,n=rec.stats;
+  s.played=n.played;s.starsSum=n.starsSum;s.streak=n.streak;s.best=Math.max(n.best||0,n.streak||0);s.lastDay=n.lastDay;
+  s.dist=(n.dist||[]).slice(0,10);while(s.dist.length<10)s.dist.push(0);
+  if(rec.badges)S.badges=rec.badges;
+  if(rec.user&&rec.user.id)S.syncedFor=rec.user.id;
+  syncing=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncing=false;
+  render();
+  var st=liveStreak(),sp=$("spStreak");
+  if(sp)sp.textContent=st>0?"🔥 "+st+"-day streak":"";
+};
+window.glamSnapshot=function(){return accountSnapshot(true)};
 function liveStreak(){var s=S.stats;return(s.lastDay===TODAY||s.lastDay===TODAY-1)?s.streak:0}
 function bestOf(z,zi){return z.g.reduce(function(m,x){return Math.max(m,score(x,z.t,ZONES[zi].bases))},0)}
 function dayStars(g){return g.z.reduce(function(n,z,zi){return n+starsFor(bestOf(z,zi))},0)}
@@ -674,6 +701,7 @@ function renderEnd(){
     (view==="daily"?'<div class="row"><button class="ghost" id="toPractice">Practise another face</button></div>':'')+sponsorHTML();
   var bare=sideState(G,"bare"),full=sideState(G,"full");
   fillFaces($("ba"),G,[{L:bare,R:bare},{L:full,R:full}]);
+  if(window.glamAccount)window.glamAccount.onEnd();
 }
 function renderStats(){
   var s=S.stats,max=Math.max.apply(null,s.dist.concat([1]));
@@ -684,6 +712,7 @@ function renderStats(){
     return '<div class="bdg'+(on?' on':'')+'" aria-label="'+n+'-day streak badge, '+(on?'earned':'locked')+'"><i aria-hidden="true">'+(on?"🏅":"🔒")+'</i><b>'+n+'</b><span>days</span></div>'}).join("");
   var nx=BADGES.filter(function(n){return liveStreak()<n})[0];
   $("badgeNote").textContent=nx?(nx-liveStreak())+" more day"+(nx-liveStreak()===1?"":"s")+" in a row for the "+nx+"-day badge. Every "+BONUS_EVERY+"th day also unlocks a bonus look.":"Every "+BONUS_EVERY+"th day in a row unlocks a bonus look.";
+  if(window.glamAccount)window.glamAccount.onStats();
 }
 
 /* ============ play ============ */

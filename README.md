@@ -21,7 +21,22 @@ I'm not a career engineer. I built Glamdle by directing [Grok Bot](https://grok.
 - Plain HTML, CSS and JavaScript (no framework, no build step)
 - Canvas for painting makeup onto the face photos
 - A service worker for offline play
-- Hosted on Cloudflare Pages
+- The live site is hosted on Cloudflare Pages. This branch does not change that deployment.
+
+## Accounts (optional)
+
+Guest play is unchanged: streaks stay in `localStorage`. Players who want the same streak on another device can sign in. Email and password are handled by [Better Auth](https://better-auth.com) against the host database. Google and X are offered only when the host injects `GROK_AUTH_CLIENT_ID` and `GROK_AUTH_CLIENT_SECRET` for the Grok auth broker (`https://auth.grok.me`); those values are not in this repository.
+
+```bash
+npm install
+npm start
+```
+
+The game is then at `http://127.0.0.1:8080`. With no `DATABASE_URL`, scores are kept in a local database under `data/` (gitignored). On Grok Build hosting, `DATABASE_URL` selects the managed Postgres database and `migrations/*.sql` creates the tables.
+
+`/api/` is never written into the service-worker cache, so a saved copy of the app shell cannot replay an old signed-in or signed-out session.
+
+Serving the daily answer from the server, instead of shipping the whole schedule in the page, is possible later: the server could return only today's recipe. That is a larger change than accounts, so this branch leaves puzzle generation where it is.
 
 The faces are photos of AI-generated fictional people, not real people.
 
