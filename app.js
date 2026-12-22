@@ -567,6 +567,7 @@ window.glamApplyServer=function(rec){
   if(sp)sp.textContent=st>0?"🔥 "+st+"-day streak":"";
 };
 window.glamSnapshot=function(){return accountSnapshot(true)};
+window.glam$=$;
 function liveStreak(){var s=S.stats;return(s.lastDay===TODAY||s.lastDay===TODAY-1)?s.streak:0}
 function bestOf(z,zi){return z.g.reduce(function(m,x){return Math.max(m,score(x,z.t,ZONES[zi].bases))},0)}
 function dayStars(g){return g.z.reduce(function(n,z,zi){return n+starsFor(bestOf(z,zi))},0)}
