@@ -109,6 +109,11 @@ test("sign-up saves a finished day and a second session sees it", async () => {
     assert.equal(page.status, 200);
     const html = await page.text();
     assert.match(html, /Save your streak/);
+
+    for (const blocked of ["/server/auth.js", "/migrations/0001_auth.sql", "/scripts/check.mjs", "/.gitignore"]) {
+      const res = await fetch(base + blocked);
+      assert.equal(res.status, 403, `expected 403 for ${blocked}`);
+    }
   } finally {
     child.kill();
     await rm(dir, { recursive: true, force: true });

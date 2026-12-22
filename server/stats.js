@@ -26,7 +26,6 @@ function winDaysFromImport(row) {
   return days;
 }
 
-/** Longest run of consecutive day numbers. */
 function longestRun(days) {
   const sorted = [...new Set(days)].filter((d) => d >= 1).sort((a, b) => a - b);
   let best = 0;

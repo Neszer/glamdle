@@ -1,5 +1,5 @@
 /* Postgres when the host injects DATABASE_URL, otherwise a file-backed
-   embedded Postgres so sign-in and scores work on this machine too. */
+   embedded Postgres so sign-in and scores work locally. */
 import { mkdir, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
