@@ -16,7 +16,7 @@ const env = (key) => {
   return value || undefined;
 };
 
-export const GROK_PROVIDERS = [
+const GROK_PROVIDERS = [
   { providerId: "grok-google", idp: "google", label: "Google" },
   { providerId: "grok-x", idp: "twitter", label: "X" },
 ];
@@ -24,7 +24,7 @@ export const GROK_PROVIDERS = [
 const issuer = (env("GROK_AUTH_ISSUER") || "https://auth.grok.me").replace(/\/+$/, "");
 const brokerId = env("GROK_AUTH_CLIENT_ID");
 const brokerSecret = env("GROK_AUTH_CLIENT_SECRET");
-export const brokerOn = Boolean(brokerId && brokerSecret);
+const brokerOn = Boolean(brokerId && brokerSecret);
 
 const port = Number(process.env.PORT || 8080);
 const explicitBase = env("BETTER_AUTH_URL");

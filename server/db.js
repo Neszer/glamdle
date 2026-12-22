@@ -73,10 +73,3 @@ export async function query(text, params = []) {
   const res = await pglite.query(text, params);
   return res.rows;
 }
-
-export async function closeDb() {
-  if (pool) await pool.end();
-  if (pglite) await pglite.close();
-  pool = undefined;
-  pglite = undefined;
-}

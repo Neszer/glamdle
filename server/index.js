@@ -183,7 +183,7 @@ async function handleStatic(res, pathname) {
   createReadStream(target).pipe(res);
 }
 
-export const server = http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://127.0.0.1");
     if (url.pathname.startsWith("/api/auth/")) return authHandler(req, res);

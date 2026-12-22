@@ -1,16 +1,10 @@
 /* Pure score math. The browser still decides a day's stars; this only folds
    saved days and guest imports into the record a signed-in player sees. */
 
-export const DIST_LEN = 10;
+const DIST_LEN = 10;
 
-export function emptyDist() {
+function emptyDist() {
   return Array.from({ length: DIST_LEN }, () => 0);
-}
-
-export function liveStreak(streak, lastDay, today) {
-  if (!streak || streak < 1) return 0;
-  if (lastDay === today || lastDay === today - 1) return streak;
-  return 0;
 }
 
 function asDist(dist) {
@@ -150,7 +144,7 @@ export function composeRecord(results, imports, today) {
       starsSum,
       streak,
       best: Math.max(best, streak),
-      lastDay: streak > 0 ? (winSet.has(today) ? today : today - 1) : lastDay,
+      lastDay,
       dist,
     },
     badges,

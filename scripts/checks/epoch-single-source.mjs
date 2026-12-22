@@ -43,7 +43,7 @@ const epochModPath = path.join(serverDir, "epoch.js");
 if (!existsSync(epochModPath)) {
   fail.push('server/epoch.js is missing. Create it to read EPOCH from app.js and export puzzleDay() for server/index.js and tests.');
 } else if (appEpoch) {
-  const { EPOCH, puzzleDay } = await import(pathToFileURL(epochModPath).href);
+  const { EPOCH, puzzleDay } = await import(pathToFileURL(path.join(serverDir, "epoch.js")).href);
   if (!Array.isArray(EPOCH) || EPOCH.length !== 3 || EPOCH.some((v, i) => v !== appEpoch[i])) {
     fail.push(`server/epoch.js EPOCH (${JSON.stringify(EPOCH)}) does not match app.js EPOCH (${JSON.stringify(appEpoch)}).`);
   }

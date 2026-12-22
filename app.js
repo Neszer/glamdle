@@ -561,7 +561,6 @@ window.glamApplyServer=function(rec){
   s.played=n.played;s.starsSum=n.starsSum;s.streak=n.streak;s.best=Math.max(n.best||0,n.streak||0);s.lastDay=n.lastDay;
   s.dist=(n.dist||[]).slice(0,10);while(s.dist.length<10)s.dist.push(0);
   if(rec.badges)S.badges=rec.badges;
-  if(rec.user&&rec.user.id)S.syncedFor=rec.user.id;
   syncing=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncing=false;
   render();
   var st=liveStreak(),sp=$("spStreak");
