@@ -26,10 +26,9 @@ const TYPES = {
 };
 
 await ready();
-const { auth, ensureAuthSchema, publicProviders } = await import("./auth.js");
+const { auth, publicProviders } = await import("./auth.js");
 const { fromNodeHeaders, toNodeHandler } = await import("better-auth/node");
 const { composeRecord, validLegacy, validResult } = await import("./stats.js");
-await ensureAuthSchema();
 
 const authHandler = toNodeHandler(auth);
 

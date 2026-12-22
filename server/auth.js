@@ -8,8 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { betterAuth } from "better-auth";
 import { genericOAuth } from "better-auth/plugins";
-import { getMigrations } from "better-auth/db/migration";
-import { dataDir, getPglite, usingPostgres } from "./db.js";
+import { dataDir, getPglite, getPool, usingPostgres } from "./db.js";
 import { pgliteDialect } from "./pglite-dialect.js";
 
 const env = (key) => {
@@ -52,68 +51,60 @@ function devSecret() {
 const httpsDeploy = Boolean(explicitBase && explicitBase.startsWith("https:"));
 
 const database = usingPostgres
-  ? await postgresPool()
+  ? getPool()
   : { dialect: pgliteDialect(() => getPglite()), type: "postgres" };
 
-async function postgresPool() {
-  const { Pool } = await import("pg");
-  return new Pool({ connectionString: env("DATABASE_URL") });
-}
-
-export const authConfig = {
-  baseURL: explicitBase || {
-    allowedHosts: ["localhost", "127.0.0.1", "[::1]", "*.grok-sandbox.com", "*.grok.me"],
-    protocol: "auto",
-    fallback: `http://127.0.0.1:${port}`,
-  },
-  secret: devSecret(),
-  trustedOrigins: [
-    ...localOrigins,
-    ...(explicitBase ? [explicitBase] : []),
-    "*.grok-sandbox.com",
-    "*.grok.me",
-    "https://*.grok-sandbox.com",
-    "https://*.grok.me",
-    "http://*.grok-sandbox.com",
-  ],
-  database,
-  emailAndPassword: { enabled: true, minPasswordLength: 8 },
-  session: { cookieCache: { enabled: true, maxAge: 300 } },
-  advanced: httpsDeploy
-    ? {
-        useSecureCookies: false,
-        defaultCookieAttributes: { secure: true, sameSite: "lax", path: "/" },
-        cookies: {
-          session_token: { name: "__Host-glamdle.session_token" },
-          session_data: { name: "__Host-glamdle.session_data" },
+export function createAuthConfig(db) {
+  return {
+    baseURL: explicitBase || {
+      allowedHosts: ["localhost", "127.0.0.1", "[::1]", "*.grok-sandbox.com", "*.grok.me"],
+      protocol: "auto",
+      fallback: `http://127.0.0.1:${port}`,
+    },
+    secret: devSecret(),
+    trustedOrigins: [
+      ...localOrigins,
+      ...(explicitBase ? [explicitBase] : []),
+      "*.grok-sandbox.com",
+      "*.grok.me",
+      "https://*.grok-sandbox.com",
+      "https://*.grok.me",
+      "http://*.grok-sandbox.com",
+    ],
+    database: db,
+    emailAndPassword: { enabled: true, minPasswordLength: 8 },
+    session: { cookieCache: { enabled: true, maxAge: 300 } },
+    advanced: httpsDeploy
+      ? {
+          useSecureCookies: false,
+          defaultCookieAttributes: { secure: true, sameSite: "lax", path: "/" },
+          cookies: {
+            session_token: { name: "__Host-glamdle.session_token" },
+            session_data: { name: "__Host-glamdle.session_data" },
+          },
+        }
+      : {
+          useSecureCookies: false,
+          defaultCookieAttributes: { secure: false, sameSite: "lax", path: "/" },
         },
-      }
-    : {
-        useSecureCookies: false,
-        defaultCookieAttributes: { secure: false, sameSite: "lax", path: "/" },
-      },
-  plugins: brokerOn
-    ? [genericOAuth({
-        config: GROK_PROVIDERS.map(({ providerId, idp }) => ({
-          providerId,
-          clientId: brokerId,
-          clientSecret: brokerSecret,
-          authorizationUrl: `${issuer}/api/auth/oauth2/authorize`,
-          tokenUrl: `${issuer}/api/auth/oauth2/token`,
-          userInfoUrl: `${issuer}/api/auth/oauth2/userinfo`,
-          scopes: ["openid", "profile", "email"],
-          authorizationUrlParams: { idp, prompt: "login" },
-        })),
-      })]
-    : [],
-};
-
-export const auth = betterAuth(authConfig);
-
-export async function ensureAuthSchema() {
-  const plan = await getMigrations(authConfig);
-  await plan.runMigrations();
+    plugins: brokerOn
+      ? [genericOAuth({
+          config: GROK_PROVIDERS.map(({ providerId, idp }) => ({
+            providerId,
+            clientId: brokerId,
+            clientSecret: brokerSecret,
+            authorizationUrl: `${issuer}/api/auth/oauth2/authorize`,
+            tokenUrl: `${issuer}/api/auth/oauth2/token`,
+            userInfoUrl: `${issuer}/api/auth/oauth2/userinfo`,
+            scopes: ["openid", "profile", "email"],
+            authorizationUrlParams: { idp, prompt: "login" },
+          })),
+        })]
+      : [],
+  };
 }
+
+export const auth = betterAuth(createAuthConfig(database));
 
 export function publicProviders() {
   const list = [{ id: "email", label: "Email" }];

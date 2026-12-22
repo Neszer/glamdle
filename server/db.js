@@ -60,6 +60,11 @@ export function getPglite() {
   return pglite;
 }
 
+export function getPool() {
+  if (!pool) throw new Error("Database is not ready");
+  return pool;
+}
+
 export async function query(text, params = []) {
   if (usingPostgres) {
     const res = await pool.query(text, params);
