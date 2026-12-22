@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
+import { puzzleDay } from "./epoch.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -52,18 +53,20 @@ test("sign-up saves a finished day and a second session sees it", async () => {
     const cookie = signUp.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
     assert.match(cookie, /session_token=/);
 
+    const today = puzzleDay();
+    const yesterday = Math.max(1, today - 1);
     const legacy = {
       importId: "device-http-test",
-      stats: { played: 4, starsSum: 16, streak: 4, best: 4, lastDay: 27, dist: [0, 0, 0, 0, 2, 1, 1, 0, 0, 0] },
-      badges: { "3": 20 },
+      stats: { played: 4, starsSum: 16, streak: 4, best: 4, lastDay: yesterday, dist: [0, 0, 0, 0, 2, 1, 1, 0, 0, 0] },
+      badges: { "3": Math.max(1, today - 8) },
     };
     const synced = await fetch(base + "/api/sync", {
       method: "POST",
       headers: { "content-type": "application/json", origin: base, cookie },
       body: JSON.stringify({
-        today: 28,
+        today,
         legacy,
-        result: { day: 28, stars: 6, guided: false, zones: [2, 2, 2] },
+        result: { day: today, stars: 6, guided: false, zones: [2, 2, 2] },
       }),
     });
     const first = await synced.json();
@@ -80,18 +83,18 @@ test("sign-up saves a finished day and a second session sees it", async () => {
     });
     assert.equal(signIn.status, 200);
     const cookie2 = signIn.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
-    const again = await fetch(base + "/api/record?today=28", { headers: { cookie: cookie2 } });
+    const again = await fetch(`${base}/api/record?today=${today}`, { headers: { cookie: cookie2 } });
     const second = await again.json();
     assert.equal(again.status, 200);
     assert.equal(second.user.email, "ada@example.com");
     assert.equal(second.stats.streak, 5);
-    assert.equal(second.history[0].day, 28);
+    assert.equal(second.history[0].day, today);
     assert.equal(second.history[0].stars, 6);
 
     const worse = await fetch(base + "/api/sync", {
       method: "POST",
       headers: { "content-type": "application/json", origin: base, cookie: cookie2 },
-      body: JSON.stringify({ today: 28, result: { day: 28, stars: 0, zones: [0, 0, 0] } }),
+      body: JSON.stringify({ today, result: { day: today, stars: 0, zones: [0, 0, 0] } }),
     });
     const kept = await worse.json();
     assert.equal(worse.status, 200);

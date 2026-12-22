@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test server/stats.test.js server/http.test.js"
+    "check": "node scripts/check.mjs",
+    "test": "node --test server/*.test.js && node scripts/check.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.3.14",
