@@ -1,5 +1,5 @@
 /* Postgres when the host injects DATABASE_URL, otherwise a file-backed
-   embedded Postgres so sign-in and scores work on this machine too. */
+   embedded Postgres so sign-in and scores work locally. */
 import { mkdir, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -60,6 +60,11 @@ export function getPglite() {
   return pglite;
 }
 
+export function getPool() {
+  if (!pool) throw new Error("Database is not ready");
+  return pool;
+}
+
 export async function query(text, params = []) {
   if (usingPostgres) {
     const res = await pool.query(text, params);
@@ -67,11 +72,4 @@ export async function query(text, params = []) {
   }
   const res = await pglite.query(text, params);
   return res.rows;
-}
-
-export async function closeDb() {
-  if (pool) await pool.end();
-  if (pglite) await pglite.close();
-  pool = undefined;
-  pglite = undefined;
 }

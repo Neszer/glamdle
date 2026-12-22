@@ -21,7 +21,7 @@ I'm not a career engineer. I built Glamdle by directing [Grok Bot](https://grok.
 - Plain HTML, CSS and JavaScript (no framework, no build step)
 - Canvas for painting makeup onto the face photos
 - A service worker for offline play
-- The live site is hosted on Cloudflare Pages. This branch does not change that deployment.
+- Static site hosted on Cloudflare Pages; optional Node server when accounts are enabled
 
 ## Accounts (optional)
 
@@ -36,7 +36,7 @@ The game is then at `http://127.0.0.1:8080`. With no `DATABASE_URL`, scores are 
 
 `/api/` is never written into the service-worker cache, so a saved copy of the app shell cannot replay an old signed-in or signed-out session.
 
-Serving the daily answer from the server, instead of shipping the whole schedule in the page, is possible later: the server could return only today's recipe. That is a larger change than accounts, so this branch leaves puzzle generation where it is.
+Puzzle generation stays client-side; serving only today's recipe from the server is left as a separate change.
 
 The faces are photos of AI-generated fictional people, not real people.
 

@@ -6,11 +6,11 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ready, query } from "./db.js";
+import { puzzleDay } from "./epoch.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
 const port = Number(process.env.PORT || 8080);
-const EPOCH = Date.UTC(2026, 10, 17);
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -26,20 +26,14 @@ const TYPES = {
 };
 
 await ready();
-const { auth, ensureAuthSchema, publicProviders } = await import("./auth.js");
+const { auth, publicProviders } = await import("./auth.js");
 const { fromNodeHeaders, toNodeHandler } = await import("better-auth/node");
 const { composeRecord, validLegacy, validResult } = await import("./stats.js");
-await ensureAuthSchema();
 
 const authHandler = toNodeHandler(auth);
 
-function serverToday() {
-  const d = new Date();
-  return Math.max(1, Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5) + 1);
-}
-
 function clampToday(value) {
-  const server = serverToday();
+  const server = puzzleDay();
   const today = Math.floor(Number(value));
   if (!Number.isFinite(today) || Math.abs(today - server) > 1) return server;
   return today;
@@ -161,7 +155,7 @@ function safeFile(pathname) {
   const rel = decoded === "/" ? "index.html" : decoded.replace(/^\/+/, "");
   if (rel.includes("\0")) return null;
   const top = rel.split("/")[0];
-  if (top === "server" || top === "data" || top === "node_modules" || top === "migrations" || top.startsWith(".")) return null;
+  if (top === "server" || top === "data" || top === "node_modules" || top === "migrations" || top === "scripts" || top.startsWith(".")) return null;
   const file = path.resolve(root, rel);
   if (file !== root && !file.startsWith(root + path.sep)) return null;
   return file;
@@ -189,7 +183,7 @@ async function handleStatic(res, pathname) {
   createReadStream(target).pipe(res);
 }
 
-export const server = http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://127.0.0.1");
     if (url.pathname.startsWith("/api/auth/")) return authHandler(req, res);

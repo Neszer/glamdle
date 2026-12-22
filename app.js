@@ -561,13 +561,13 @@ window.glamApplyServer=function(rec){
   s.played=n.played;s.starsSum=n.starsSum;s.streak=n.streak;s.best=Math.max(n.best||0,n.streak||0);s.lastDay=n.lastDay;
   s.dist=(n.dist||[]).slice(0,10);while(s.dist.length<10)s.dist.push(0);
   if(rec.badges)S.badges=rec.badges;
-  if(rec.user&&rec.user.id)S.syncedFor=rec.user.id;
   syncing=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}syncing=false;
   render();
   var st=liveStreak(),sp=$("spStreak");
   if(sp)sp.textContent=st>0?"🔥 "+st+"-day streak":"";
 };
 window.glamSnapshot=function(){return accountSnapshot(true)};
+window.glam$=$;
 function liveStreak(){var s=S.stats;return(s.lastDay===TODAY||s.lastDay===TODAY-1)?s.streak:0}
 function bestOf(z,zi){return z.g.reduce(function(m,x){return Math.max(m,score(x,z.t,ZONES[zi].bases))},0)}
 function dayStars(g){return g.z.reduce(function(n,z,zi){return n+starsFor(bestOf(z,zi))},0)}

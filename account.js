@@ -2,10 +2,8 @@
    missing, every call fails quietly and the game stays on localStorage. */
 (function(){
 "use strict";
-var me=null,historyRows=[],syncing=false,pending=null;
-
-function $(id){return document.getElementById(id)}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var me=null,record=null,syncing=false,pending=null;
+var $=window.glam$;
 
 function api(path,opt){
   opt=opt||{};
@@ -42,14 +40,16 @@ function paintStats(){
   }
   note.textContent="Daily looks only (practice doesn't count). Saved to your account.";
   if(line){
-    var snap=window.glamSnapshot?window.glamSnapshot():null;
-    var played=snap&&snap.stats?snap.stats.played:0;
-    var wins=0;
-    if(snap&&snap.stats&&snap.stats.dist)snap.stats.dist.forEach(function(n,i){if(i>0)wins+=n});
-    var rate=played?Math.round(wins/played*100):0;
-    line.hidden=false;
-    line.textContent=me.email+" · win rate "+rate+"% ("+wins+" of "+played+" looks kept the streak).";
+    if(!record||!record.stats){line.hidden=true}
+    else{
+      var played=record.stats.played||0;
+      var wins=record.wins||0;
+      var rate=Math.round((record.winRate||0)*100);
+      line.hidden=false;
+      line.textContent=me.email+" · win rate "+rate+"% ("+wins+" of "+played+" looks kept the streak).";
+    }
   }
+  var historyRows=record&&record.history?record.history:[];
   if(block&&list){
     if(!historyRows.length){block.hidden=true;return}
     block.hidden=false;
@@ -99,7 +99,7 @@ function closeAccount(){
 }
 
 function apply(rec){
-  if(rec&&rec.history)historyRows=rec.history;
+  if(rec)record=rec;
   if(rec&&rec.user)me=rec.user;
   if(window.glamApplyServer)window.glamApplyServer(rec);
   paintChip();paintStats();paintEnd();
@@ -152,7 +152,7 @@ document.addEventListener("click",function(e){
   }
   if(b.id==="acctOut"){
     api("/api/auth/sign-out",{method:"POST"}).catch(function(){}).then(function(){
-      me=null;historyRows=[];paintChip();paintStats();paintEnd();closeAccount();
+      me=null;record=null;paintChip();paintStats();paintEnd();closeAccount();
     });
   }
   if(b.dataset&&b.dataset.broker){
@@ -175,7 +175,12 @@ api("/api/me").then(function(body){
     if(p.id==="email"||!brokers)return;
     var row=document.createElement("div");
     row.className="row";
-    row.innerHTML='<button class="ghost" type="button" data-broker="'+esc(p.id)+'">Continue with '+esc(p.label)+'</button>';
+    var btn=document.createElement("button");
+    btn.className="ghost";
+    btn.type="button";
+    btn.dataset.broker=p.id;
+    btn.textContent="Continue with "+p.label;
+    row.appendChild(btn);
     brokers.appendChild(row);
   });
   if(body.user){
